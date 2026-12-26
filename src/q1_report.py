@@ -16,7 +16,7 @@ import pandas as pd
 
 根目錄 = Path(__file__).resolve().parent.parent
 資料路徑 = 根目錄 / "data" / "framingham.csv"
-報告路徑 = 根目錄 / "reports" / "q1_描述性統計_v1.html"
+報告路徑 = 根目錄 / "reports" / "q1_描述性統計_v2.html"
 預期雜湊 = "2c0e57dc0361b420becf1facec0a054af06c420eae0ae2faf0fdc8591fadb018"
 定義網址 = (
     "https://pengdsci.github.io/datasets/FraminghamHeartStudy/"
@@ -71,7 +71,17 @@ def 讀取資料():
     df = pd.read_csv(io.BytesIO(原始))
     if list(df.columns) != list(欄位):
         sys.exit("錯誤：欄位名稱或順序與定義不符")
-    return df, 雜湊
+    return df, 雜湊, 核對缺值寫法(原始, df)
+
+
+def 核對缺值寫法(原始, df):
+    """不經 pandas 轉換，直接數原始檔的文字 NA 與空白格，確認報告的描述屬實。"""
+    文字 = pd.read_csv(io.BytesIO(原始), dtype=str, keep_default_na=False)
+    空白 = int(文字.apply(lambda s: s.str.strip().eq("")).sum().sum())
+    是NA = 文字.eq("NA")
+    if 空白 or not 是NA.equals(df.isna()):
+        sys.exit("錯誤：缺值不全是文字 NA，報告的缺值描述需要重新確認")
+    return dict(na=int(是NA.sum().sum()), blank=空白)
 
 
 def 建立規則(d):
@@ -90,7 +100,7 @@ def 建立規則(d):
                 理由 = "沒有紀錄值。需與「非吸菸者 0 支」區分，見 D03。"
             if c == "glucose":
                 理由 = "遺漏最多的欄位，直接刪除不完整列時影響最大。遺漏原因未驗證。"
-            加入(f"M{序:02d}", "遺漏", f"{c} 為空白", d[c].isna(), 理由, [c])
+            加入(f"M{序:02d}", "遺漏", f"{c} 的值為文字 NA", d[c].isna(), 理由, [c])
             序 += 1
 
     # 二、超出合理範圍
@@ -230,10 +240,10 @@ def 表格(標題列, 列, 數字欄起=1, 樣式=""):
             f"<tbody>{身}</tbody></table></div>")
 
 
-def 規則表(d, 規則):
+def 規則表(d, 規則, 缺值):
     圖示 = {"遺漏": "○", "超出合理範圍": "✕", "少見但可能是真的": "△", "欄位矛盾": "⇄"}
     說明 = {
-        "遺漏": "沒有值。不等於 0，也不等於錯誤。",
+        "遺漏": f"原始檔以文字 NA 表示缺值，共 {缺值['na']} 格；空白格 {缺值['blank']} 個。NA 不等於 0，也不等於錯誤。",
         "超出合理範圍": "幾乎不可能是真實測量值，或代碼不在定義內。",
         "少見但可能是真的": "極端但生理上可能。只標記供查證，沒有刪除或修改。",
         "欄位矛盾": "兩個以上欄位互相比對後不一致或需要解釋，不代表一定有錯。",
@@ -263,7 +273,7 @@ def 規則表(d, 規則):
     return "".join(輸出)
 
 
-def 產生網頁(d, 雜湊, 規則, 時間):
+def 產生網頁(d, 雜湊, 規則, 時間, 缺值):
     完整 = int(d.notna().all(axis=1).sum())
     數值列, 類別列 = [], []
     for c, 設定 in 欄位.items():
@@ -291,7 +301,7 @@ def 產生網頁(d, 雜湊, 規則, 時間):
         "@@數值表@@": 表格(["欄位", "有效筆數", "遺漏", "平均", "標準差", "最小", "P25",
                         "中位數", "P75", "最大"], 數值列),
         "@@類別表@@": 表格(["欄位", "分布（占有效筆數）", "有效筆數", "遺漏"], 類別列, 2, "cats"),
-        "@@規則@@": 規則表(d, 規則), "@@選項@@": 選項,
+        "@@規則@@": 規則表(d, 規則, 缺值), "@@選項@@": 選項,
         "@@組0@@": f"{組[0]:,}", "@@組1@@": f"{組[1]:,}", "@@組率@@": f"{組[1] / len(d):.1%}",
         "@@定義@@": 定義網址, "@@資料@@": 資料,
     }
@@ -356,6 +366,9 @@ svg{display:block;width:100%;min-width:620px;height:auto}svg text{fill:var(--ink
 <p>同一筆資料可能符合多條規則，所以各條筆數不能相加。條件中的欄位若為遺漏，該次比較視為不成立。「資料列」從 1 起算，不含標題列。切點是本報告設定的檢查條件，並非來自欄位定義文件。</p>
 @@規則@@
 
+<h2>版本更正</h2>
+<p>v2 更正 v1 的缺值描述：v1 的 M01–M07 誤寫為「為空白」，實際上原始檔以文字 NA 表示缺值，沒有空白格。各項統計與規則筆數都沒有改變。</p>
+
 <h2>限制</h2>
 <p>沒有原始病歷或受試者編號，因此無法逐筆確認可疑值是否為真。遺漏原因、血糖是否空腹、高血壓註記的完整判定方式，皆未驗證。欄位定義文件把 TenYearCHD 描述為「十年風險」，但實際值只有 0 和 1，本報告依此解讀為是否發生。</p>
 </main><div id="tip" role="status"></div>
@@ -410,13 +423,14 @@ $("v").onchange=e=>{tip.style.display="none";draw(e.target.value)};draw($("v").v
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    d, 雜湊 = 讀取資料()
+    d, 雜湊, 缺值 = 讀取資料()
     規則 = 建立規則(d)
     時間 = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
     報告路徑.parent.mkdir(exist_ok=True)
-    報告路徑.write_text(產生網頁(d, 雜湊, 規則, 時間), encoding="utf-8", newline="\n")
+    報告路徑.write_text(產生網頁(d, 雜湊, 規則, 時間, 缺值), encoding="utf-8", newline="\n")
 
     print(f"資料：{len(d)} 筆，{d.shape[1]} 欄；完整列數：{int(d.notna().all(axis=1).sum())}")
+    print(f"原始檔缺值寫法：文字 NA {缺值['na']} 格，空白格 {缺值['blank']} 個")
     print("各欄遺漏筆數：")
     for c, n in d.isna().sum().items():
         print(f"  {c}: {n}")
