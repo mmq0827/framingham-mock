@@ -1,0 +1,8 @@
+# metric_direction: higher_is_better
+iteration	timestamp	commit	metric	delta	guard	guard-metric	status	description
+0	2026-12-26T20:09:42+08:00	74b1688	0.731157	0.0	pass	-	baseline	initial state
+1	2026-12-26T20:09:53+08:00	5490e72	0.731957	+0.000800	pass	-	keep	邏輯斯迴歸 C 由 1.0 改為 0.01；理由：血壓相關欄位高度相關，較強的 L2 正則化可穩定係數
+2	2026-12-26T20:10:06+08:00	cfac53a	0.729441	-0.002516	pass	-	discard	StandardScaler 換成 Yeo-Johnson 轉換；理由：血糖、膽固醇、收縮壓右偏，轉換可減輕極端值對線性模型的影響
+3	2026-12-26T20:10:27+08:00	5dd7ab6	0.729858	-0.002099	pass	-	discard	分類器改為邏輯斯迴歸與隨機森林的軟投票；理由：森林可補上線性模型抓不到的非線性與交互作用
+4	2026-12-26T20:10:40+08:00	bee3996	0.732453	+0.000496	pass	-	keep	邏輯斯迴歸加上 class_weight=balanced；理由：事件只占 15%，提高事件權重可更著重區分少數類別
+5	2026-12-26T20:10:58+08:00	86819e6	0.718260	-0.014193	pass	-	discard	標準化後加入兩兩交互作用項；理由：危險因子的影響可能互相加乘，強正則化可抑制多出的特徵

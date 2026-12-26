@@ -1,0 +1,59 @@
+{
+  "version": "2.1.0",
+  "source": "loop",
+  "timestamp": "2026-12-26T20:11:04+08:00",
+  "status": "BOUNDED",
+  "results_tsv": "autoresearch/loop-261226-2009/loop-results.tsv",
+  "findings": [
+    {
+      "iteration": 0,
+      "commit": "74b1688",
+      "metric": 0.731157,
+      "status": "baseline",
+      "description": "initial state"
+    },
+    {
+      "iteration": 1,
+      "commit": "5490e72",
+      "metric": 0.731957,
+      "status": "keep",
+      "description": "邏輯斯迴歸 C 由 1.0 改為 0.01；理由：血壓相關欄位高度相關，較強的 L2 正則化可穩定係數"
+    },
+    {
+      "iteration": 2,
+      "commit": "cfac53a",
+      "metric": 0.729441,
+      "status": "discard",
+      "description": "StandardScaler 換成 Yeo-Johnson 轉換；理由：血糖、膽固醇、收縮壓右偏，轉換可減輕極端值對線性模型的影響"
+    },
+    {
+      "iteration": 3,
+      "commit": "5dd7ab6",
+      "metric": 0.729858,
+      "status": "discard",
+      "description": "分類器改為邏輯斯迴歸與隨機森林的軟投票；理由：森林可補上線性模型抓不到的非線性與交互作用"
+    },
+    {
+      "iteration": 4,
+      "commit": "bee3996",
+      "metric": 0.732453,
+      "status": "keep",
+      "description": "邏輯斯迴歸加上 class_weight=balanced；理由：事件只占 15%，提高事件權重可更著重區分少數類別"
+    },
+    {
+      "iteration": 5,
+      "commit": "86819e6",
+      "metric": 0.71826,
+      "status": "discard",
+      "description": "標準化後加入兩兩交互作用項；理由：危險因子的影響可能互相加乘，強正則化可抑制多出的特徵"
+    }
+  ],
+  "config": {
+    "goal": "提高冠心病預測模型的 5-fold CV 平均 AUC",
+    "scope": "model.py",
+    "metric": "evaluate.py 最後一行的 5 折平均 ROC AUC",
+    "direction": "higher_is_better",
+    "verify": "python evaluate.py",
+    "guard": "python guard.py"
+  }
+}
