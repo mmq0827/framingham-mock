@@ -4,7 +4,7 @@
 
 > **這是課程模擬專案，不可用於臨床決策。** 模型的預測機率未校準，也沒有外部驗證，不能當成個人風險。
 
-網站：<https://mmq0827.github.io/framingham-mock/>（尚未開啟，未驗證）
+網站：<https://mmq0827.github.io/framingham-mock/>（已上線，驗證日期：2026-12-26）
 
 ## 主要結果
 
@@ -28,9 +28,27 @@
 
 **1. 安裝套件**
 
+Windows PowerShell：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Windows Git Bash：
+
 ```bash
 python -m venv .venv
-source .venv/Scripts/activate   # Windows Git Bash；macOS／Linux 改用 .venv/bin/activate
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
+```
+
+macOS／Linux：
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
