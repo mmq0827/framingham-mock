@@ -1,0 +1,15 @@
+{
+  "auc": 0.7001757393451284,
+  "ci_95_lower": 0.6514999838276677,
+  "ci_95_upper": 0.7464795527811021,
+  "ci_method": "stratified bootstrap, n=2000, seed=42, percentile 2.5/97.5",
+  "train_n": 3392,
+  "train_events": 515,
+  "test_n": 848,
+  "test_events": 129,
+  "executed_at": "2026-12-26T20:22:27+08:00",
+  "model_sha256": "08bd66fa98e7cbf88dcc40aae3ab87035c5fd792b7e4d15f707824302038ab63",
+  "train_sha256": "b597fb876b793d038e7d4b8f398b843cacbcfc18675135d873ba2d9d03df1756",
+  "test_sha256": "ab67e5e3ccfeac52286f61937deac8751afe937e5d2486546d3c3dfd3ed783c5",
+  "git_commit": "d63556ee9b98557de01f3d693ef206e06e801b11"
+}
