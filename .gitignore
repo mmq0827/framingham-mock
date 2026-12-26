@@ -1,0 +1,22 @@
+# 環境變數
+.env
+.env.*
+!.env.example
+
+# 金鑰檔
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials.json
+
+# Python 快取
+__pycache__/
+*.py[cod]
+
+# 虛擬環境
+.venv/
+venv/
+env/
