@@ -6,16 +6,14 @@
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.preprocessing import StandardScaler
 
 
 def build_model():
-    """中位數補值、標準化、兩兩交互作用、較強 L2 正則化且平衡類別權重的邏輯斯迴歸。"""
+    """中位數補值、標準化、較強 L2 正則化且平衡類別權重的邏輯斯迴歸。"""
     return Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
-        ("interactions", PolynomialFeatures(
-            degree=2, interaction_only=True, include_bias=False)),
         ("classifier", LogisticRegression(
             C=0.01, class_weight="balanced", max_iter=1000)),
     ])
