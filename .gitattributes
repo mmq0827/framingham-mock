@@ -1,1 +1,2 @@
 data/framingham.csv -text
+QC/*.csv text eol=lf
