@@ -6,13 +6,13 @@
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import PowerTransformer
+from sklearn.preprocessing import StandardScaler
 
 
 def build_model():
-    """中位數補值、Yeo-Johnson 轉換（含標準化）、較強 L2 正則化的邏輯斯迴歸。"""
+    """中位數補值、標準化、較強 L2 正則化的邏輯斯迴歸。"""
     return Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
-        ("scaler", PowerTransformer()),
+        ("scaler", StandardScaler()),
         ("classifier", LogisticRegression(C=0.01, max_iter=1000)),
     ])
