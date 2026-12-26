@@ -10,9 +10,9 @@ from sklearn.preprocessing import StandardScaler
 
 
 def build_model():
-    """基準模型：中位數補值、標準化、邏輯斯迴歸。"""
+    """中位數補值、標準化、較強 L2 正則化的邏輯斯迴歸。"""
     return Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
-        ("classifier", LogisticRegression(max_iter=1000)),
+        ("classifier", LogisticRegression(C=0.01, max_iter=1000)),
     ])
